@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B0E1A">
+  <meta name="description" content="Un Millón de Ninjas: idle de aldea ninja en pixel art. Reconstruye la Aldea del Sauce Dormido.">
+  <title>Un Millón de Ninjas</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="preload" href="assets/fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/silkscreen-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23C1121F' d='M11 2h2v7l5-4 1 1-4 5h7v2h-7l4 5-1 1-5-4v7h-2v-7l-5 4-1-1 4-5H2v-2h7L5 7l1-1 5 4z'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%230B0E1A'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <symbol id="i-shuriken" viewBox="0 0 24 24">
+      <path fill="#C1121F" d="M11 2h2v7l5-4 1 1-4 5h7v2h-7l4 5-1 1-5-4v7h-2v-7l-5 4-1-1 4-5H2v-2h7L5 7l1-1 5 4z"/>
+      <circle cx="12" cy="12" r="2" fill="#0B0E1A"/>
+    </symbol>
+    <symbol id="i-koku" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <path fill="#F3F0E6" d="M5 2h6v1H5zM4 3h8v1H4zM3 4h10v2H3z"/>
+      <path fill="#E8DCC0" d="M2 7h12v1H2zM3 8h10v2H3z"/>
+      <path fill="#8A5A3B" d="M3 8h10v1H3zM4 10h8v1H4zM6 11h4v1H6z"/>
+      <path fill="#4A2F23" d="M7 12h2v1H7z"/>
+    </symbol>
+    <symbol id="i-ryo" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <path fill="#E9C46A" d="M5 2h6v1h1v2h1v6h-1v2h-2v1H6v-1H4v-2H3V5h1V3h1z"/>
+      <path fill="#FFF3C4" d="M5 2h6v1H5z"/>
+      <path fill="#A8741A" d="M6 5h4v1H6zM6 7h4v1H6zM6 9h4v1H6z"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 12 12" shape-rendering="crispEdges">
+      <path fill="currentColor" d="M4 5V3a2 2 0 0 1 4 0v2h1v6H3V5h1zm1 0h2V3a1 1 0 0 0-2 0v2z"/>
+    </symbol>
+    <symbol id="i-leaf" viewBox="0 0 12 12">
+      <path fill="currentColor" d="M2 10C2 5 6 2 10 2c0 4-3 8-8 8z"/>
+    </symbol>
+  </svg>
+
+  <div class="boot-overlay" id="bootOverlay">
+    <div class="boot-card">
+      <div class="boot-banner">
+        <svg class="boot-shuriken" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shuriken"/></svg>
+        <h1 class="boot-title">UN MILLÓN<br><span class="boot-accent">DE NINJAS</span></h1>
+        <p class="boot-sub">Aldea del Sauce Dormido · Reino de Kagen</p>
+
+        <div class="boot-loading" id="bootLoading">
+          <div class="progress boot-bar"><span id="bootBarFill" style="width:4%"></span></div>
+          <p class="boot-status" id="bootStatus">Despertando a la aldea…</p>
+        </div>
+
+        <div class="login-panel" id="loginPanel" hidden>
+          <p class="login-desc">Tu Sombra ya recorre el Reino. Entra para continuar la partida: al vincular tu cuenta se creará tu mundo en un sector compartido.</p>
+          <label class="ninja-pick">Nombre de ninja (opcional)
+            <input class="ninja-select" id="loginName" type="text" maxlength="24" placeholder="Jugador del Sauce" autocomplete="off">
+          </label>
+          <button class="btn-small btn-red btn-temple" id="btnGoogleLogin" type="button">Continuar con Google</button>
+          <button class="btn-small btn-ghost btn-temple" id="btnGuestEnter" type="button">Jugar como invitado</button>
+          <p class="card-hint" id="loginHint">Prototipo local: sin contraseñas. Tu partida se guarda en este navegador.</p>
+        </div>
+      </div>
+      <p class="boot-foot">Prototipo jugable · guardado local · sincronización opcional</p>
+    </div>
+  </div>
+
+  <div class="game">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><use href="#i-shuriken"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>Un Millón de Ninjas</h1>
+          <p>
+            <span>Aldea del Sauce Dormido</span>
+            <span class="player-chip" id="playerLvl">Aprendiz · Nv. 1</span>
+            <span class="save-state" id="saveState"><i class="save-dot"></i>guardado</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="wallets">
+        <div class="wallet" id="wallet" title="Koku: el arroz de la aldea">
+          <svg class="wallet-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-koku"/></svg>
+          <div class="wallet-copy">
+            <div class="wallet-num" id="koku" aria-label="Koku">12</div>
+            <div class="wallet-rate" id="rate">+0,5/s</div>
+          </div>
+        </div>
+
+        <div class="wallet wallet-ryo" id="walletRyo" title="Ryo: moneda de la aldea (misiones y Mercado)">
+          <svg class="wallet-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-ryo"/></svg>
+          <div class="wallet-copy">
+            <div class="wallet-num wallet-ryo-num" id="ryo" aria-label="Ryo">0</div>
+            <div class="wallet-rate" id="ryoRate">+0/s</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="scene-card" aria-label="Vista de la aldea">
+        <div class="scene-wrap" id="sceneWrap">
+          <canvas id="scene" width="480" height="270" aria-hidden="true"></canvas>
+          <div class="scene-caption"><span class="caption-dot"></span>Noche 1 · Sauce Dormido</div>
+
+          <button class="hotspot hs-dojo" type="button" data-target="dojo" aria-label="Dojo. Ver ninjas.">
+            <span class="hs-tag">Dojo <span class="hs-lvl" id="dojoCount">0</span></span>
+          </button>
+
+          <button class="hotspot hs-mercado" type="button" data-target="mercado" id="hsMercado" aria-label="Mercado. Abrir.">
+            <span class="hs-tag">Mercado <span class="hs-lvl" id="mkCount">0</span></span>
+          </button>
+
+          <button class="hotspot hs-arrozal" type="button" data-target="arrozal" id="hsArrozal" aria-label="Arrozal, nivel 1. Abrir mejoras.">
+            <span class="hs-tag">Arrozal <span class="hs-lvl" id="hsLvl">1</span></span>
+          </button>
+
+          <button class="hotspot hs-templo" type="button" data-target="templo" id="hsTemplo" aria-label="Templo de la Sombra.">
+            <span class="hs-tag" id="hsTemploTag"><svg class="tag-lock" id="temploLock" viewBox="0 0 12 12" aria-hidden="true"><use href="#i-lock"/></svg>Templo</span>
+          </button>
+        </div>
+
+        <button class="objective-card" id="objectiveCard" type="button" aria-live="polite">
+          <span class="objective-kicker">Siguiente objetivo</span>
+          <strong id="objectiveTitle">Mejora el arrozal a nivel 2</strong>
+          <small id="objectiveDesc">Cuesta 20 koku. La despensa es el motor de la aldea.</small>
+        </button>
+
+        <div class="building-card" id="buildingCard">
+          <div class="bc-head">
+            <div class="bc-title">
+              <span class="bc-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16"><use href="#i-koku"/></svg>
+              </span>
+              <div>
+                <h2 id="bcName">Arrozal</h2>
+                <p id="bcFlavor">Arroz para la despensa. Y para los que salen de noche.</p>
+              </div>
+            </div>
+            <div class="bc-level" id="bcLevel">Nv. 1</div>
+          </div>
+
+          <div class="bc-stats">
+            <div class="stat">
+              <span>Produce</span>
+              <strong id="bcRate">0,5/s</strong>
+            </div>
+            <div class="stat">
+              <span>Al mejorar</span>
+              <strong id="bcNext">+17%</strong>
+            </div>
+            <div class="stat">
+              <span>Próximo hito</span>
+              <strong id="bcMilestone">Nv. 10</strong>
+            </div>
+          </div>
+
+          <div class="bc-buy">
+            <div class="progress" aria-hidden="true"><span id="buyBar"></span></div>
+            <button class="btn-upgrade" id="btnUpgrade" type="button">
+              <span class="btn-label">Mejorar arrozal</span>
+              <span class="btn-cost">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-koku"/></svg>
+                <span id="cost">20</span>
+              </span>
+            </button>
+            <p class="buy-hint" id="buyHint">Faltan 8 koku</p>
+          </div>
+        </div>
+
+        <div class="building-card" id="buildingCardMercado">
+          <div class="bc-head">
+            <div class="bc-title">
+              <span class="bc-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16"><use href="#i-ryo"/></svg>
+              </span>
+              <div>
+                <h2 id="mkName">Mercado</h2>
+                <p id="mkFlavor">Ryo y botín para la aldea. Nadie pregunta de dónde viene… salvo el recaudador.</p>
+              </div>
+            </div>
+            <div class="bc-level" id="mkLevel">Nv. 0</div>
+          </div>
+
+          <div class="bc-stats">
+            <div class="stat">
+              <span>Produce</span>
+              <strong id="mkRate">—</strong>
+            </div>
+            <div class="stat">
+              <span>Vende botín a</span>
+              <strong id="mkLootValue">—</strong>
+            </div>
+            <div class="stat">
+              <span>Próximo hito</span>
+              <strong id="mkMilestone">Nv. 10</strong>
+            </div>
+          </div>
+
+          <div class="bc-buy">
+            <div class="progress" aria-hidden="true"><span id="mkBar"></span></div>
+            <button class="btn-upgrade" id="btnMercado" type="button">
+              <span class="btn-label" id="mkBtnLabel">Construir mercado</span>
+              <span class="btn-cost">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-koku"/></svg>
+                <span id="mkCost">150</span>
+              </span>
+            </button>
+            <p class="buy-hint" id="mkHint">Faltan 138 koku para construirlo.</p>
+          </div>
+
+          <div class="mercado-trade">
+            <div class="trade-row">
+              <div class="trade-copy">
+                <strong>Botín de misiones</strong>
+                <span id="mkLoot">0 piezas guardadas</span>
+              </div>
+              <button class="btn-small btn-ghost" id="btnSellLoot" type="button" disabled>
+                Vender todo (+<span id="mkLootGain">0</span> ryo)
+              </button>
+            </div>
+            <div class="trade-row">
+              <div class="trade-copy">
+                <strong>Cambio</strong>
+                <span>10 ryo → <span id="buyKokuOut">46</span> koku · 80 koku → 5 ryo</span>
+              </div>
+              <div class="trade-btns">
+                <button class="btn-small btn-ghost" id="btnBuyKoku" type="button" disabled>Comprar koku</button>
+                <button class="btn-small btn-ghost" id="btnSellKoku" type="button" disabled>Vender koku</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section class="panel" id="panelMisiones" aria-label="Tablón de misiones" hidden>
+          <div class="panel-head">
+            <h2>Tablón de misiones</h2>
+            <p>Elige un ninja disponible y envíalo. Al volver cobra la recompensa… o el reembolso del 25 %.</p>
+          </div>
+          <div class="cards" id="missionOffers"></div>
+          <h3 class="panel-sub">En misión</h3>
+          <div class="cards" id="activeMissions"></div>
+          <h3 class="panel-sub">Diario de la aldea</h3>
+          <ul class="log-list" id="missionLog"></ul>
+        </section>
+
+        <section class="panel" id="panelNinjas" aria-label="Dojo y ninjas" hidden>
+          <div class="panel-head">
+            <h2>Dojo · Ninjas</h2>
+            <p>Recluta, entrena y protege a tu clan. Sin muerte permanente: al fallar, un ninja puede quedar herido un rato.</p>
+          </div>
+          <div class="recruit-card">
+            <div class="recruit-copy">
+              <strong>Reclutar ninja</strong>
+              <span id="rosterCount">Roster 0/6</span>
+              <small id="recruitHint">El primer ninja cuesta 40 koku.</small>
+            </div>
+            <button class="btn-small btn-red" id="btnRecruit" type="button">
+              <span>Reclutar</span>
+              <span class="btn-cost">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-koku"/></svg>
+                <span id="recruitCost">40</span>
+              </span>
+            </button>
+          </div>
+          <p class="mas-stats" id="materialsLine">Materiales: Acero 0 · Seda 0 · Bambú 0 · Tinta 0 · Esencia oni 0</p>
+          <div class="cards" id="ninjaList"></div>
+        </section>
+
+        <section class="panel" id="panelMapa" aria-label="Mapa del Reino de Kagen" hidden>
+          <div class="panel-head">
+            <h2>Mapa del Reino de Kagen</h2>
+            <p>Siete provincias duermen bajo la niebla. Libera cada una dañando a su jefe con misiones de la provincia (etiquetas VALLE y BOSQUE en el tablón).</p>
+          </div>
+          <h3 class="panel-sub">El mundo — islas que tu Sombra recorre sola</h3>
+          <div class="world-wrap" id="worldWrap">
+            <canvas id="worldGlobe" width="480" height="250" aria-label="Globo terráqueo con las islas del Reino"></canvas>
+            <button class="world-hotspot" type="button" data-island="inicio" id="hsIsla-inicio" aria-label="Isla del Sauce Dormido. Enviar a tu Sombra allí."><span class="world-tag">Sauce</span></button>
+            <button class="world-hotspot" type="button" data-island="p1" id="hsIsla-p1" aria-label="Valle de la Niebla Baja. Enviar a tu Sombra allí."><span class="world-tag">Valle</span></button>
+            <button class="world-hotspot" type="button" data-island="trueque" id="hsIsla-trueque" aria-label="Islote del Trueque. Enviar a tu Sombra allí."><span class="world-tag">Trueque</span></button>
+            <button class="world-hotspot" type="button" data-island="p2" id="hsIsla-p2" aria-label="Bosque de los Susurros. Enviar a tu Sombra allí."><span class="world-tag">Bosque</span></button>
+            <button class="world-hotspot" type="button" data-island="p3" id="hsIsla-p3" aria-label="Río de Cristal. Enviar a tu Sombra allí."><span class="world-tag">Río</span></button>
+            <button class="world-hotspot" type="button" data-island="p4" id="hsIsla-p4" aria-label="Monte Kuro. Todavía bloqueada."><span class="world-tag">Monte Kuro</span></button>
+          </div>
+          <p class="world-legend">◆ Tu Sombra · Pulsa una isla para enviarla allí; el resto del tiempo actúa sola.</p>
+
+          <article class="mission-card avatar-card" id="avatarCard">
+            <div class="mission-top"><h4>Tu Sombra</h4><strong class="countdown" id="avatarTimer">0:15</strong></div>
+            <p class="mission-desc" id="avatarStatusText">Explorando la Isla del Sauce Dormido…</p>
+            <div class="boss-row"><span>Energía</span><strong id="avatarEnergyText">100%</strong></div>
+            <div class="progress dark-progress"><span id="avatarEnergyBar" style="width:100%"></span></div>
+            <p class="mission-meta" id="avatarIslandText">En la Isla del Sauce Dormido · viajes: 0</p>
+            <button class="btn-small btn-ghost" id="btnAvatarHome" type="button">Enviar a casa (Sauce)</button>
+          </article>
+
+          <div class="mission-card decision-card" id="avatarDecision" hidden>
+            <div class="mission-top"><h4>Tu Sombra espera tu decisión</h4><strong class="countdown" id="decisionTimer">0:45</strong></div>
+            <p class="mission-desc" id="decisionText">¿Cómo sigue?</p>
+            <div class="decision-options" id="decisionOptions"></div>
+            <p class="card-hint">Si no respondes en 45 s, decidirá sola (sendero seguro).</p>
+          </div>
+
+          <div id="provinceActive"></div>
+          <h3 class="panel-sub">El resto del reino</h3>
+          <div class="province-grid" id="provinceList"></div>
+        </section>
+
+        <section class="panel" id="panelMas" aria-label="Templo de la Sombra y ajustes" hidden>
+          <div class="panel-head">
+            <h2>Templo de la Sombra</h2>
+            <p>Reencarna para renacer más fuerte: la aldea, el ryo y las provincias vuelven a empezar; tus ninjas y tu Legado permanecen.</p>
+          </div>
+
+          <article class="province-card account-card" id="accountCard">
+            <div class="mission-top">
+              <div class="province-title"><span class="prov-num" id="accountLvlNum">1</span>
+                <div><h4>Cuenta del jugador</h4>
+                <p class="ninja-meta" id="accountRankText">Aprendiz · Nivel 1</p></div>
+              </div>
+              <span class="provi-tag" id="accountStateTag">Invitado</span>
+            </div>
+            <div class="boss-row"><span id="accountXpText">0 / 100 XP</span><strong id="accountNextText">Faltan 100 para Nv. 2</strong></div>
+            <div class="progress boss-bar xp-player-bar" role="img" aria-label="Experiencia de cuenta"><span id="accountXpBar" style="width:0%"></span></div>
+            <p class="mission-meta" id="accountEffects">Nv. 3: 4 ofertas en el tablón · Nv. 6: +5 % en recompensas · Nv. 10: offline de 10 h</p>
+
+            <div id="accountGuest">
+              <p class="mission-desc">Al vincular tu cuenta de Google se creará tu mundo en un sector del Reino compartido, donde vivirán otras aldeas. Tu nivel de jugador vivirá en la cuenta y sobrevivirá a cada reencarnación.</p>
+              <label class="ninja-pick">Nombre de jugador (prototipo)
+                <input class="ninja-select" id="accountName" type="text" maxlength="24" placeholder="Jugador del Sauce" autocomplete="off">
+              </label>
+              <button class="btn-small btn-red btn-temple" id="btnLinkGoogle" type="button">Vincular con Google (prototipo local)</button>
+              <p class="card-hint" id="accountHint">Sin contraseñas ni cuentas reales todavía: la conexión real llegará con el backend.</p>
+            </div>
+
+            <div id="accountLinked" hidden>
+              <p class="mission-meta">
+                Jugador: <strong id="accountPlayerId">—</strong><br>
+                Mundo: <strong id="accountWorldId">—</strong> · <span id="accountSectorText">Sector —</span>
+              </p>
+              <p class="mission-meta"><strong>Vecinos de tu sector</strong> <span>(vista previa; serán jugadores reales con el servidor)</span></p>
+              <ul class="valley-list" id="sectorNeighbors"></ul>
+              <div class="settings-btns">
+                <button class="btn-small btn-ghost" id="btnCopyWorld" type="button">Copiar ID del mundo</button>
+                <button class="btn-small btn-ghost" id="btnUnlink" type="button">Desvincular cuenta</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="province-card temple-card" id="templeCard">
+            <div class="mission-top">
+              <div class="province-title"><span class="prov-num">影</span>
+                <div><h4>El Ciclo</h4>
+                <p class="ninja-meta" id="templeReqVillage">Nivel de aldea: 1/10</p></div>
+              </div>
+              <span class="provi-tag" id="templeTag">Cerrado</span>
+            </div>
+            <ul class="check-list">
+              <li id="reqVillageTxt">✗ Nivel de aldea 10 (arrozal + mercado)</li>
+              <li id="reqOniTxt">✗ Derrotar al Oni del Bambú</li>
+            </ul>
+            <p class="mission-meta">
+              Vida actual: <strong id="cycleInfo">1</strong> ·
+              Koku de esta vida: <strong id="cycleKoku">0</strong> ·
+              Ganancia: <strong id="legacyPreview">+0</strong> ·
+              Saldo: <strong id="legacyBalanceText">0</strong>
+            </p>
+            <button class="btn-small btn-red btn-temple" id="btnReincarnate" type="button" disabled>Reencarnar</button>
+            <p class="card-hint" id="reincarnateHint">El Templo aguarda.</p>
+          </article>
+
+          <h3 class="panel-sub">Árbol de las Mil Máscaras</h3>
+          <p class="panel-head-p">Saldo de Legado: <strong id="treeBalance">0</strong>. El pasivo permanente suma +0,5 % de producción por punto total ganado.<
